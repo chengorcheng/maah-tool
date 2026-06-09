@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课堂数据收集器 · 教师端</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: #f5f5f5;
+            padding: 30px;
+        }
+        h2 {
+            color: #00695c;
+        }
+        .section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+            color: #555;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            margin-top: 15px;
+            padding: 10px 30px;
+            background: #00695c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        #reportPreview {
+            margin-top: 20px;
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 10px;
+            white-space: pre-wrap;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <h2>📋 课堂数据收集器（教师端）</h2>
+    <p>说明：上课过程中顺手记录，下课后点“生成诊断报告”。</p >
+
+    <div class="section">
+        <h3>第11页 自适应出题器记录</h3>
+        <label>全班正确率（大概估算）：</label>
+        <select id="overallAccuracy">
+            <option value="high">较高（80%以上正确）</option>
+            <option value="mid" selected>中等（60%-80%）</option>
+            <option value="low">较低（不足60%）</option>
+        </select>
+        <label>最常见的错误类型（观察得出）：</label>
+        <input type="text" id="commonErrorType" placeholder="例如：进位遗忘">
+        <label>典型错例学生姓名（多个用逗号分隔）：</label>
+        <input type="text" id="errorStudents" placeholder="例如：张三, 李四">
+    </div>
+
+    <div class="section">
+        <h3>第13页 口算大比拼记录</h3>
+        <label>错误选项集中在哪一题（如第3题）：</label>
+        <input type="text" id="oralErrorQuestion" placeholder="例如：第3题 选项B">
+        <label>推测错误原因：</label>
+        <input type="text" id="oralErrorReason" placeholder="例如：口诀混淆">
+    </div>
+
+    <div class="section">
+        <h3>第14页 算理小老师记录</h3>
+        <label>精彩讲解学生姓名：</label>
+        <input type="text" id="starStudent" placeholder="例如：王小明">
+        <label>亮点简述：</label>
+        <input type="text" id="starReason" placeholder="例如：能说清为何把16拆成10和6">
+    </div>
+
+    <div class="section">
+        <h3>第15页 采购创编记录</h3>
+        <label>刚好花完100元的小组数：</label>
+        <input type="text" id="perfectGroups" placeholder="例如：5组">
+        <label>用的商品种类最多的方案（简述）：</label>
+        <input type="text" id="creativePlan" placeholder="例如：帽子+泳镜+水枪组合">
+    </div>
+
+    <button onclick="generateReport()">✨ 生成诊断报告</button>
+
+    <div id="reportPreview"></div>
+
+    <script>
+        function generateReport() {
+            const data = {
+                overall: document.getElementById("overallAccuracy").value,
+                errorType: document.getElementById("commonErrorType").value,
+                errorStudents: document.getElementById("errorStudents").value,
+                oralQ: document.getElementById("oralErrorQuestion").value,
+                oralReason: document.getElementById("oralErrorReason").value,
+                star: document.getElementById("starStudent").value,
+                starDetail: document.getElementById("starReason").value,
+                perfect: document.getElementById("perfectGroups").value,
+                creative: document.getElementById("creativePlan").value,
+            };
+
+            let report = "========== 黄金海岸 · 课堂学情诊断报告 ==========\n\n";
+            report += "【整体情况】\n";
+            if (data.overall === "high") report += "✅ 全班基础扎实，进位乘法掌握较好。\n";
+            else if (data.overall === "mid") report += "⚠️ 全班基本掌握，但进位仍是模糊点。\n";
+            else report += "🚨 进位遗忘严重，建议下节课回炉重讲。\n";
+
+            report += "\n【核心问题聚焦】\n";
+            if (data.errorType) {
+                report += `• 错误类型：${data.errorType}\n`;
+                report += `• 涉及学生：${data.errorStudents}\n`;
+                report += `• 来源：第11页自适应出题器\n`;
+            }
+            if (data.oralReason) {
+                report += `• 口算错误：${data.oralQ}，原因推测为${data.oralReason}\n`;
+            }
+
+            report += "\n【教学亮点】\n";
+            if (data.star) {
+                report += `🌟 算理小明星：${data.star} —— ${data.starDetail}\n`;
+            }
+            if (data.creative) {
+                report += `💡 采购创编亮点方案：${data.creative}（共${data.perfect}组完美完成任务）\n`;
+            }
+
+            report += "\n【下节课教学建议】\n";
+            if (data.overall !== "high") {
+                report += "1. 用「小棒捆扎法」重新突破进位难点。\n";
+                report += "2. 设计「进位专项练习卡」作为课后巩固。\n";
+            } else {
+                report += "1. 可直接进入多位数乘法教学。\n";
+                report += "2. 增加「估算购物」环节，提升应用能力。\n";
+            }
+
+            report += "\n=============================================\n";
+            report += "📌 数据来源：课堂实时采集 | AI辅助生成";
+
+            document.getElementById("reportPreview").innerText = report;
+        }
+    </script>
+</body>
+</html>
